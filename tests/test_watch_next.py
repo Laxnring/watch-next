@@ -94,6 +94,13 @@ class BuildTest(unittest.TestCase):
             ("Dull", "Loved by people with similar taste")])
         self.assertEqual(self.names(built)["fun"], ["Clue"])  # no films similar to your own once people are found
 
+    def test_single_list(self):
+        cfg = json.loads((self.root / "config.json").read_text())
+        cfg["rows"] = [{"id": "all", "name": "All"}]
+        (self.root / "config.json").write_text(json.dumps(cfg))
+        rows = self.names(w.build(self.root, w.Tmdb("k", fake_fetch), fake_fetch, lambda *_: {5: 9.0, 4: 1.0}))
+        self.assertEqual(rows, {"all": ["Loved", "Airplane", "Ronin"]})
+
     def test_similar_taste_counts_more(self):
         mine = {1: 2.0, 2: -2.0}
         self.assertGreater(w.trust({1: 5, 2: 1}, mine), w.trust({5: 4}, mine))

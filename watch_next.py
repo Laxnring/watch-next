@@ -193,10 +193,9 @@ def fit(film, row):
         return 0
     if row.get("max_minutes") and film["minutes"] > row["max_minutes"]:
         return 0
-    hits = len(genres & set(row["like"]))
-    if not hits:
-        return 0
-    value = hits / (len(genres) ** 0.5)
+    value = 1.0
+    if row.get("like"):
+        value = len(genres & set(row["like"])) / (len(genres) ** 0.5 or 1)
     if row.get("prefer_non_english") and film["language"] != "en":
         value *= 1.5
     return value
